@@ -2,14 +2,14 @@
 <html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <title>BCVito.io | Converter USD ↔ EUR ↔ VES</title>
+  <title>BCVito.io | Converter USD ↔ EUR ↔ VES ↔ USDT</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   
   <meta name="theme-color" content="#0a0a0a" id="metaThemeColor">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="BCVito.io">
-  <meta name="description" content="USD, EUR y VES converter con tasas oficiales BCV">
+  <meta name="description" content="USD, EUR, VES y USDT converter con tasas BCV y referencia de mercado">
   <meta name="author" content="Fabián Fariñas">
   
   <link rel="manifest" href="manifest.json">
@@ -115,7 +115,7 @@
       padding: 3px;
       gap: 3px;
       border: 1px solid var(--border-color);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .mode-btn {
@@ -125,7 +125,7 @@
       background: transparent;
       color: var(--text-muted);
       font-weight: 600;
-      font-size: 11px;
+      font-size: 10.5px;
       border-radius: 8px;
       cursor: pointer;
       text-align: center;
@@ -135,6 +135,34 @@
       background: var(--button-active);
       color: #fff;
       box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    }
+
+    .side-selector {
+      display: none;
+      background: var(--selector-bg);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 3px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 10px;
+    }
+    .side-selector.visible { display: flex; }
+
+    .side-btn {
+      flex: 1;
+      padding: 5px 4px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 10.5px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .side-btn.active {
+      background: var(--button-color);
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
     }
 
     .swap-container {
@@ -239,7 +267,7 @@
       font-size: 22px;
       text-align: center;
       font-weight: 700;
-      padding: 12px;
+      padding: 12px 34px 12px 12px;
       background: var(--resultado-bg);
       border-radius: 12px;
       min-height: 38px;
@@ -249,6 +277,64 @@
       border: 1px solid var(--border-color);
       position: relative;
     }
+
+    .comparativa-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--resultado-bg);
+      border: 1px solid var(--border-color);
+      font-size: 11px;
+      color: var(--text-muted);
+      display: none;
+      justify-content: space-around;
+      gap: 6px;
+      flex-wrap: wrap;
+      text-align: center;
+    }
+    .comparativa-box.visible { display: flex; }
+    .comparativa-box strong { color: var(--text-color); }
+
+    .historial-box {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-color);
+      display: none;
+    }
+    .historial-box.visible { display: block; }
+    .historial-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .historial-clear {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 10px;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 0;
+    }
+    .historial-list {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .historial-chip {
+      background: var(--button-color);
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      border-radius: 10px;
+      padding: 4px 8px;
+      font-size: 10.5px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .historial-chip:hover { background: var(--hover-color); }
 
     .btn-copiar {
       position: absolute;
@@ -368,12 +454,18 @@
   <div class="offline" id="offlineMsg">⚠️ Sin conexión a Internet</div>
 
   <div class="card">
-    <h1 id="tituloPrincipal">Calculadora Divisas (BCV)</h1>
+    <h1 id="tituloPrincipal">Calculadora Divisas (BCV / USDT)</h1>
     
     <div class="mode-selector">
       <button class="mode-btn active" id="btnModeUSD">Dólar (USD)</button>
       <button class="mode-btn" id="btnModeEUR">Euro (EUR)</button>
-      <button class="mode-btn" id="btnModeCross">USD ↔ EUR</button>
+      <button class="mode-btn" id="btnModeUSDT">Bs ↔ USDT</button>
+    </div>
+
+    <div class="side-selector" id="sideSelector">
+      <button class="side-btn active" data-side="ref" id="btnSideRef">Ref.</button>
+      <button class="side-btn" data-side="buy" id="btnSideBuy">Compra</button>
+      <button class="side-btn" data-side="sell" id="btnSideSell">Venta</button>
     </div>
 
     <div class="swap-container">
@@ -400,6 +492,16 @@
       <button id="btnCopiar" class="btn-copiar" title="Copiar">📋</button>
       <div id="toastCopiado" class="toast-copiado">¡Copiado!</div>
     </div>
+
+    <div class="comparativa-box" id="comparativaBox"></div>
+
+    <div class="historial-box" id="historialBox">
+      <div class="historial-header">
+        <span id="historialTitulo">Recientes</span>
+        <button class="historial-clear" id="btnLimpiarHistorial">Limpiar</button>
+      </div>
+      <div class="historial-list" id="historialList"></div>
+    </div>
     
     <div class="ultima-tasa" id="ultimaTasa"></div>
   </div>
@@ -408,9 +510,10 @@
     <div class="modal-contenido">
       <button id="cerrarModalGuia" class="cerrar">&times;</button>
       <h2>Guía de Uso</h2>
-      <p>• <strong>Modos:</strong> Cambia entre Dólar, Euro o USD ↔ EUR.</p>
-      <p>• <strong>Botón (⇄):</strong> Invierte la dirección de la conversión.</p>
-      <p>• <strong>Fichas rápidas:</strong> Toca los montos predefinidos para autocompletar.</p>
+      <p>• <strong>Modos:</strong> Cambia entre Dólar (USD), Euro (EUR) o Bs ↔ USDT.</p>
+      <p>• <strong>Botón (⇄):</strong> Invierte la dirección de la conversión (ej. EUR ↔ VES o VES ↔ USDT).</p>
+      <p>• <strong>Ref. / Compra / Venta:</strong> En USDT aplica un ajuste rápido sobre la tasa base o puedes editar la tasa directamente.</p>
+      <p>• <strong>Fichas e historial:</strong> Toca montos rápidos o cálculos recientes para reutilizarlos.</p>
     </div>
   </div>
 
@@ -418,7 +521,7 @@
     <div class="modal-contenido">
       <button id="cerrarModal" class="cerrar">&times;</button>
       <h2>Acerca de BCVITO.IO</h2>
-      <p>Herramienta para calcular conversiones exactas entre USD, EUR y VES tomando como base las tasas oficiales del Banco Central de Venezuela.</p>
+      <p>Herramienta para calcular conversiones exactas entre USD, EUR, VES y USDT con caché local, comparativa rápida y compartición directa.</p>
     </div>
   </div>
 
@@ -431,19 +534,28 @@
   </footer>
 
   <script>
+    const CACHE_KEY = 'bcvitoTasasCacheV1';
+    const HISTORIAL_KEY = 'bcvitoHistorialV1';
+    const SPREAD_USDT = 0.0035; // 0.35% de ajuste orientativo para Compra / Venta
+
     let origen = 'USD';
     let destino = 'VES';
-    let modoActual = 'USD'; 
+    let modoActual = 'USD';
+    let ladoUSDT = 'ref'; // 'ref' | 'buy' | 'sell'
     
     let tasaUSD = 0;
     let tasaEUR = 0;
+    let tasaUSDT = 0;
+    let ultimaSyncISO = null;
     let ultimoResultado = null;
+    let historial = [];
     let idiomaActual = 'es';
     let soundsEnabled = true;
+    let historialTimer = null;
 
     const traducciones = {
       es: {
-        titulo: "Calculadora Divisas (BCV)",
+        titulo: "Calculadora Divisas (BCV / USDT)",
         montoLabel: "Monto a convertir",
         tasaLabel: "Tasa de Referencia",
         actualizar: "Actualizar",
@@ -452,11 +564,17 @@
         acercaDe: "Acerca",
         btnIdioma: "EN",
         copiado: "¡Copiado!",
+        ref: "Ref.",
+        buy: "Compra",
+        sell: "Venta",
+        recientes: "Recientes",
+        limpiar: "Limpiar",
+        sinConexion: "⚠️ Sin conexión a Internet",
         diasSemana: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
         meses: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
       },
       en: {
-        titulo: "Currency Calculator (BCV)",
+        titulo: "Currency Calculator (BCV / USDT)",
         montoLabel: "Amount to convert",
         tasaLabel: "Reference Rate",
         actualizar: "Update",
@@ -465,6 +583,12 @@
         acercaDe: "About",
         btnIdioma: "ES",
         copiado: "Copied!",
+        ref: "Ref.",
+        buy: "Buy",
+        sell: "Sell",
+        recientes: "Recent",
+        limpiar: "Clear",
+        sinConexion: "⚠️ No Internet connection",
         diasSemana: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
         meses: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
       }
@@ -481,6 +605,13 @@
       document.body.style.background = `linear-gradient(var(--bg-overlay), var(--bg-overlay)), url('${fondoElegido}')`;
       document.body.style.backgroundSize = 'cover';
       document.body.style.backgroundPosition = 'center';
+    }
+
+    function actualizarEstadoConexion(forzarOffline = false) {
+      const offlineMsg = document.getElementById('offlineMsg');
+      const isOffline = forzarOffline || !navigator.onLine;
+      offlineMsg.textContent = traducciones[idiomaActual].sinConexion;
+      offlineMsg.style.display = isOffline ? 'block' : 'none';
     }
 
     function cambiarTema(forzarTema) {
@@ -513,6 +644,10 @@
       
       actualizarTextos();
       actualizarReloj();
+      actualizarEstadoConexion();
+      mostrarUltimaTasa();
+      renderHistorial();
+      calcular();
     }
 
     function actualizarTextos() {
@@ -525,6 +660,11 @@
       document.getElementById('btnAyuda').textContent = t.guiaBtn;
       document.getElementById('btnAbrirModal').textContent = t.acercaDe;
       document.getElementById('toastCopiado').textContent = t.copiado;
+      document.getElementById('btnSideRef').textContent = t.ref;
+      document.getElementById('btnSideBuy').textContent = t.buy;
+      document.getElementById('btnSideSell').textContent = t.sell;
+      document.getElementById('historialTitulo').textContent = t.recientes;
+      document.getElementById('btnLimpiarHistorial').textContent = t.limpiar;
     }
 
     function actualizarReloj() {
@@ -543,16 +683,34 @@
       modoActual = modo;
       document.getElementById('btnModeUSD').classList.toggle('active', modo === 'USD');
       document.getElementById('btnModeEUR').classList.toggle('active', modo === 'EUR');
-      document.getElementById('btnModeCross').classList.toggle('active', modo === 'CROSS');
+      document.getElementById('btnModeUSDT').classList.toggle('active', modo === 'USDT');
+      document.getElementById('sideSelector').classList.toggle('visible', modo === 'USDT');
 
       if (modo === 'USD') { origen = 'USD'; destino = 'VES'; }
       else if (modo === 'EUR') { origen = 'EUR'; destino = 'VES'; }
-      else if (modo === 'CROSS') { origen = 'USD'; destino = 'EUR'; }
+      else if (modo === 'USDT') { origen = 'VES'; destino = 'USDT'; }
 
       actualizarInterfazSwap();
       generarChips();
       actualizarTasaAplicada();
       calcular();
+    }
+
+    function cambiarLadoUSDT(lado) {
+      vibrar();
+      ladoUSDT = lado;
+      document.querySelectorAll('.side-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.side === lado);
+      });
+      actualizarTasaAplicada();
+      calcular();
+    }
+
+    function obtenerTasaUSDTActiva() {
+      if (!tasaUSDT) return 0;
+      if (ladoUSDT === 'buy') return tasaUSDT * (1 - SPREAD_USDT);
+      if (ladoUSDT === 'sell') return tasaUSDT * (1 + SPREAD_USDT);
+      return tasaUSDT;
     }
 
     function invertirConversion() {
@@ -568,7 +726,12 @@
     }
 
     function actualizarInterfazSwap() {
-      const mapaBanderas = { 'USD': '🇺🇸 USD', 'EUR': '🇪🇺 EUR', 'VES': '🇻🇪 VES' };
+      const mapaBanderas = {
+        'USD': '🇺🇸 USD',
+        'EUR': '🇪🇺 EUR',
+        'USDT': '💵 USDT',
+        'VES': '🇻🇪 VES'
+      };
       document.getElementById('labelOrigen').textContent = mapaBanderas[origen];
       document.getElementById('labelDestino').textContent = mapaBanderas[destino];
     }
@@ -577,17 +740,18 @@
       const tasaInput = document.getElementById('tasa');
       let tasaCalculada = 0;
 
-      if ((origen === 'USD' && destino === 'VES') || (origen === 'VES' && destino === 'USD')) {
+      if (origen === 'USDT' || destino === 'USDT') {
+        tasaCalculada = obtenerTasaUSDTActiva();
+        tasaInput.readOnly = false;
+      } else if ((origen === 'USD' && destino === 'VES') || (origen === 'VES' && destino === 'USD')) {
         tasaCalculada = tasaUSD;
+        tasaInput.readOnly = true;
       } else if ((origen === 'EUR' && destino === 'VES') || (origen === 'VES' && destino === 'EUR')) {
         tasaCalculada = tasaEUR;
-      } else if (origen === 'USD' && destino === 'EUR') {
-        tasaCalculada = tasaUSD / (tasaEUR || 1);
-      } else if (origen === 'EUR' && destino === 'USD') {
-        tasaCalculada = tasaEUR / (tasaUSD || 1);
+        tasaInput.readOnly = true;
       }
 
-      tasaInput.value = tasaCalculada ? tasaCalculada.toFixed(4) : '';
+      tasaInput.value = tasaCalculada ? Number(tasaCalculada).toFixed(4) : '';
     }
 
     function generarChips() {
@@ -597,7 +761,6 @@
       let configChips = [];
 
       if (origen === 'VES') {
-        // Nuevos montos solicitados para Bolívares
         configChips = [
           { label: '1.000 Bs', valor: 1000 },
           { label: '10K Bs', valor: 10000 },
@@ -606,8 +769,7 @@
           { label: '100K Bs', valor: 100000 }
         ];
       } else {
-        // Montos estándar para Dólares o Euros
-        let sufijo = origen === 'USD' ? '$' : '€';
+        let sufijo = origen === 'USD' ? '$' : (origen === 'EUR' ? '€' : '₮');
         let valores = [1, 5, 10, 20, 50, 100];
         configChips = valores.map(v => ({ label: `${sufijo}${v}`, valor: v }));
       }
@@ -619,13 +781,110 @@
         btn.addEventListener('click', () => {
           vibrar();
           document.getElementById('monto').value = item.valor;
-          calcular();
+          calcular(true);
         });
         container.appendChild(btn);
       });
     }
 
-    function calcular() {
+    function formatearNumero(valor) {
+      return valor.toLocaleString(idiomaActual === 'es' ? 'es-VE' : 'en-US', {
+        minimumFractionDigits: 2, maximumFractionDigits: 2
+      });
+    }
+
+    function actualizarComparativa(monto, tasaActual) {
+      const box = document.getElementById('comparativaBox');
+      if (!monto || monto <= 0 || !tasaActual) {
+        box.classList.remove('visible');
+        box.innerHTML = '';
+        return;
+      }
+
+      let montoVES = 0;
+      if (origen === 'VES') montoVES = monto;
+      else if (destino === 'VES') montoVES = monto * tasaActual;
+      else if (origen === 'USD') montoVES = monto * (tasaUSD || tasaActual);
+      else if (origen === 'EUR') montoVES = monto * (tasaEUR || tasaActual);
+      else if (origen === 'USDT') montoVES = monto * (obtenerTasaUSDTActiva() || tasaActual);
+
+      const items = [];
+      if (tasaUSD > 0 && !(origen === 'USD' && destino === 'VES') && !(origen === 'VES' && destino === 'USD')) {
+        items.push(`<span>USD BCV: <strong>$${formatearNumero(montoVES / tasaUSD)}</strong></span>`);
+      }
+      if (tasaEUR > 0 && !(origen === 'EUR' && destino === 'VES') && !(origen === 'VES' && destino === 'EUR')) {
+        items.push(`<span>EUR BCV: <strong>€${formatearNumero(montoVES / tasaEUR)}</strong></span>`);
+      }
+      const usdtRef = obtenerTasaUSDTActiva();
+      if (usdtRef > 0 && !(origen === 'USDT' || destino === 'USDT')) {
+        items.push(`<span>USDT: <strong>₮${formatearNumero(montoVES / usdtRef)}</strong></span>`);
+      }
+
+      if (items.length > 0) {
+        box.innerHTML = items.join('');
+        box.classList.add('visible');
+      } else {
+        box.classList.remove('visible');
+        box.innerHTML = '';
+      }
+    }
+
+    function cargarHistorial() {
+      try {
+        const raw = localStorage.getItem(HISTORIAL_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) historial = parsed.slice(0, 4);
+        }
+      } catch (e) {}
+      renderHistorial();
+    }
+
+    function guardarEnHistorial(item) {
+      historial = historial.filter(h => !(h.modo === item.modo && h.origen === item.origen && h.destino === item.destino && h.monto === item.monto));
+      historial.unshift(item);
+      historial = historial.slice(0, 4);
+      try {
+        localStorage.setItem(HISTORIAL_KEY, JSON.stringify(historial));
+      } catch (e) {}
+      renderHistorial();
+    }
+
+    function renderHistorial() {
+      const box = document.getElementById('historialBox');
+      const list = document.getElementById('historialList');
+      list.innerHTML = '';
+
+      if (!historial.length) {
+        box.classList.remove('visible');
+        return;
+      }
+
+      box.classList.add('visible');
+      historial.forEach(item => {
+        const btn = document.createElement('button');
+        btn.className = 'historial-chip';
+        btn.textContent = `${item.monto} ${item.origen} → ${item.resultadoCorto}`;
+        btn.addEventListener('click', () => {
+          vibrar();
+          cambiarModo(item.modo);
+          origen = item.origen;
+          destino = item.destino;
+          if (item.ladoUSDT && item.modo === 'USDT') {
+            ladoUSDT = item.ladoUSDT;
+            document.querySelectorAll('.side-btn').forEach(b => b.classList.toggle('active', b.dataset.side === ladoUSDT));
+          }
+          actualizarInterfazSwap();
+          generarChips();
+          actualizarTasaAplicada();
+          document.getElementById('monto').value = item.monto;
+          calcular(false);
+        });
+        list.appendChild(btn);
+      });
+    }
+
+    function calcular(registrarHistorial = false) {
       const montoRaw = document.getElementById('monto').value;
       const resultadoTextoElement = document.getElementById('resultadoTexto');
       const btnCopiar = document.getElementById('btnCopiar');
@@ -634,6 +893,7 @@
         resultadoTextoElement.textContent = '';
         btnCopiar.style.display = 'none';
         ultimoResultado = null;
+        actualizarComparativa(0, 0);
         return;
       }
 
@@ -642,57 +902,165 @@
       if (!tasa) return;
 
       let total = 0;
-      let simboloDestino = destino === 'USD' ? '$' : (destino === 'EUR' ? '€' : 'Bs');
+      let simboloDestino = destino === 'USD' ? '$' : (destino === 'EUR' ? '€' : (destino === 'USDT' ? '₮' : 'Bs'));
 
       if (destino === 'VES') { total = monto * tasa; }
       else if (origen === 'VES') { total = monto / tasa; }
       else { total = monto * tasa; }
 
-      const totalFormateado = total.toLocaleString(idiomaActual === 'es' ? 'es-VE' : 'en-US', {
-        minimumFractionDigits: 2, maximumFractionDigits: 2
-      });
+      const totalFormateado = formatearNumero(total);
 
       resultadoTextoElement.textContent = `${simboloDestino} ${totalFormateado}`;
       btnCopiar.style.display = 'block';
 
       ultimoResultado = {
+        modo: modoActual,
+        origenMoneda: origen,
+        destinoMoneda: destino,
+        ladoUSDT,
+        monto,
         origen: `${monto} ${origen}`,
         destino: `${totalFormateado} ${destino}`,
+        resultadoCorto: `${simboloDestino} ${totalFormateado}`,
         tasa,
         fecha: new Date(),
         valorLimpio: total.toFixed(2)
       };
+
+      actualizarComparativa(monto, tasa);
+
+      clearTimeout(historialTimer);
+      if (registrarHistorial) {
+        guardarEnHistorial(ultimoResultado);
+      } else {
+        historialTimer = setTimeout(() => {
+          if (ultimoResultado) guardarEnHistorial(ultimoResultado);
+        }, 900);
+      }
+    }
+
+    function cargarCacheTasas() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return false;
+        const cache = JSON.parse(raw);
+        if (cache.tasaUSD) tasaUSD = Number(cache.tasaUSD);
+        if (cache.tasaEUR) tasaEUR = Number(cache.tasaEUR);
+        if (cache.tasaUSDT) tasaUSDT = Number(cache.tasaUSDT);
+        if (cache.ultimaSyncISO) ultimaSyncISO = cache.ultimaSyncISO;
+        return Boolean(tasaUSD || tasaEUR || tasaUSDT);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function guardarCacheTasas() {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
+          tasaUSD,
+          tasaEUR,
+          tasaUSDT,
+          ultimaSyncISO
+        }));
+      } catch (e) {}
     }
 
     async function cargarTasasBCV() {
-      try {
-        const res = await fetch('https://ve.dolarapi.com/v1/cotizaciones');
-        if (!res.ok) throw new Error('Error al conectar');
-        const datos = await res.json();
+      cargarCacheTasas();
+      if (tasaUSD || tasaEUR || tasaUSDT) {
+        actualizarTasaAplicada();
+        mostrarUltimaTasa();
+        calcular();
+      }
 
-        const usd = datos.find(i => i.moneda === 'USD' && i.fuente === 'oficial');
-        const eur = datos.find(i => i.moneda === 'EUR' && i.fuente === 'oficial');
+      if (!navigator.onLine) {
+        actualizarEstadoConexion(true);
+        document.getElementById('tasa').readOnly = false;
+        return;
+      }
+
+      try {
+        const [resOficial, resParalelo] = await Promise.all([
+          fetch('https://ve.dolarapi.com/v1/cotizaciones'),
+          fetch('https://ve.dolarapi.com/v1/dolares/paralelo')
+        ]);
+
+        if (!resOficial.ok) throw new Error('Error al conectar con tasas oficiales');
+        const datosOficial = await resOficial.json();
+
+        const usd = datosOficial.find(i => i.moneda === 'USD' && i.fuente === 'oficial');
+        const eur = datosOficial.find(i => i.moneda === 'EUR' && i.fuente === 'oficial');
 
         if (usd) tasaUSD = Number(usd.promedio);
         if (eur) tasaEUR = Number(eur.promedio);
 
+        if (resParalelo.ok) {
+          const datosParalelo = await resParalelo.json();
+          if (datosParalelo && datosParalelo.promedio) {
+            tasaUSDT = Number(datosParalelo.promedio);
+          }
+        }
+
+        ultimaSyncISO = new Date().toISOString();
+        guardarCacheTasas();
+        actualizarEstadoConexion(false);
         actualizarTasaAplicada();
         mostrarUltimaTasa();
         calcular();
       } catch (e) {
+        actualizarEstadoConexion(true);
         document.getElementById('tasa').readOnly = false;
       }
     }
 
     function mostrarUltimaTasa() {
+      const textoUSDT = tasaUSDT ? `Bs ${obtenerTasaUSDTActiva().toFixed(2)}` : 'Manual';
+      let horaSync = '';
+      if (ultimaSyncISO) {
+        const d = new Date(ultimaSyncISO);
+        horaSync = `<br><span style="opacity:0.8">${idiomaActual === 'es' ? 'Act.' : 'Upd.'}: ${d.toLocaleTimeString(idiomaActual === 'es' ? 'es-VE' : 'en-US', { hour: '2-digit', minute: '2-digit' })}</span>`;
+      }
       document.getElementById('ultimaTasa').innerHTML =
-        `BCV Oficial · USD: <strong>Bs ${tasaUSD.toFixed(2)}</strong> | EUR: <strong>Bs ${tasaEUR.toFixed(2)}</strong>`;
+        `BCV · USD: <strong>Bs ${tasaUSD.toFixed(2)}</strong> | EUR: <strong>Bs ${tasaEUR.toFixed(2)}</strong><br>Ref. USDT/Mercado: <strong>${textoUSDT}</strong>${horaSync}`;
+    }
+
+    function mostrarToastCopiado(textoPersonalizado) {
+      const toast = document.getElementById('toastCopiado');
+      toast.textContent = textoPersonalizado || traducciones[idiomaActual].copiado;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1500);
+    }
+
+    async function compartirResultado() {
+      vibrar();
+      if (!ultimoResultado) return;
+
+      const mensaje = `${ultimoResultado.origen} → ${ultimoResultado.destino} (Tasa: ${Number(ultimoResultado.tasa).toFixed(4)} | BCVito.io)`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: 'BCVito.io',
+            text: mensaje
+          });
+          return;
+        } catch (e) {
+          if (e.name === 'AbortError') return;
+        }
+      }
+
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(mensaje);
+        mostrarToastCopiado(idiomaActual === 'es' ? '¡Resumen copiado!' : 'Summary copied!');
+      }
     }
 
     function vibrar() { if (navigator.vibrate) navigator.vibrate(10); }
 
     document.addEventListener('DOMContentLoaded', () => {
       asignarFondoAleatorio();
+      actualizarEstadoConexion();
+      cargarHistorial();
 
       const savedTheme = localStorage.getItem('bcvitoTheme');
       if (savedTheme) cambiarTema(savedTheme);
@@ -702,23 +1070,40 @@
 
       cargarTasasBCV();
 
+      window.addEventListener('online', () => {
+        actualizarEstadoConexion(false);
+        cargarTasasBCV();
+      });
+      window.addEventListener('offline', () => actualizarEstadoConexion(true));
+
       document.getElementById('themeToggle').addEventListener('click', () => cambiarTema());
       document.getElementById('btnIdioma').addEventListener('click', () => cambiarIdioma(idiomaActual === 'es' ? 'en' : 'es'));
 
       document.getElementById('btnModeUSD').addEventListener('click', () => cambiarModo('USD'));
       document.getElementById('btnModeEUR').addEventListener('click', () => cambiarModo('EUR'));
-      document.getElementById('btnModeCross').addEventListener('click', () => cambiarModo('CROSS'));
+      document.getElementById('btnModeUSDT').addEventListener('click', () => cambiarModo('USDT'));
       document.getElementById('btnSwap').addEventListener('click', invertirConversion);
 
-      document.getElementById('monto').addEventListener('input', calcular);
+      document.querySelectorAll('.side-btn').forEach(btn => {
+        btn.addEventListener('click', () => cambiarLadoUSDT(btn.dataset.side));
+      });
+
+      document.getElementById('monto').addEventListener('input', () => calcular(false));
+      document.getElementById('tasa').addEventListener('input', () => calcular(false));
       document.getElementById('btnActualizar').addEventListener('click', cargarTasasBCV);
+      document.getElementById('btnDescargar').addEventListener('click', compartirResultado);
+
+      document.getElementById('btnLimpiarHistorial').addEventListener('click', () => {
+        vibrar();
+        historial = [];
+        localStorage.removeItem(HISTORIAL_KEY);
+        renderHistorial();
+      });
 
       document.getElementById('btnCopiar').addEventListener('click', () => {
         if (!ultimoResultado) return;
         navigator.clipboard.writeText(ultimoResultado.valorLimpio).then(() => {
-          const toast = document.getElementById('toastCopiado');
-          toast.classList.add('show');
-          setTimeout(() => toast.classList.remove('show'), 1500);
+          mostrarToastCopiado();
         });
       });
 
